@@ -75,6 +75,11 @@ Cflags: -I\${includedir}
 EOF
   # libcskkのルール (libcskkの検索パス: XDGデータディレクトリの libcskk/rules)
   $SUDO cp -r assets/rules "$LIBCSKK_PREFIX/share/libcskk/rules"
+  # /usr/local/lib は Arch Linux 等ではリンカキャッシュに含まれないため、
+  # ld.so.conf.d に登録する (fcitx5-cskk.so が libcskk.so を解決できるように)
+  if [ "$LIBCSKK_PREFIX" = "/usr/local" ] && [ -d /etc/ld.so.conf.d ]; then
+    $SUDO tee /etc/ld.so.conf.d/libcskk.conf >/dev/null <<< "/usr/local/lib"
+  fi
   if [ "$INSTALL_MODEL" = 1 ]; then
     if [ -f "$MODEL_PATH" ]; then
       $SUDO cp "$MODEL_PATH" "$LIBCSKK_PREFIX/share/libcskk/context_ngram_model.bin"
