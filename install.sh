@@ -57,7 +57,11 @@ if [ "$INSTALL" = 1 ]; then
   $SUDO mkdir -p "$LIBCSKK_PREFIX/lib/pkgconfig" "$LIBCSKK_PREFIX/include" \
     "$LIBCSKK_PREFIX/share/libcskk"
   $SUDO cp target/release/libcskk.so "$LIBCSKK_PREFIX/lib/"
-  (cd cskk && cbindgen --config cbindgen.toml --output "$LIBCSKK_PREFIX/include/libcskk.h")
+  # ヘッダは権限のない場所に書けないため一旦テンポラリに生成してからコピーする
+  HEADER_TMP="$(mktemp)"
+  (cd cskk && cbindgen --config cbindgen.toml --output "$HEADER_TMP")
+  $SUDO cp "$HEADER_TMP" "$LIBCSKK_PREFIX/include/libcskk.h"
+  rm -f "$HEADER_TMP"
   $SUDO tee "$LIBCSKK_PREFIX/lib/pkgconfig/cskk.pc" >/dev/null <<EOF
 prefix=$LIBCSKK_PREFIX
 libdir=\${prefix}/lib
