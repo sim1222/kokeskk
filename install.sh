@@ -10,6 +10,7 @@
 #
 # 使い方:
 #   ./install.sh                     # システムインストール (要sudo)
+#   ./install.sh --user              # ユーザーインストール (~/.local、sudo不要)
 #   ./install.sh --model model.bin   # N-gramモデルを指定してインストール
 #   ./install.sh --skip-model        # モデルのインストールをスキップ
 #   ./install.sh --no-install        # ビルドのみ (インストールしない)
@@ -25,17 +26,30 @@ FCITX_PREFIX="${FCITX_PREFIX:-/usr}"
 MODEL_PATH="${MODEL_PATH:-/tmp/opencode/xdghome/libcskk/context_ngram_model.bin}"
 INSTALL=1
 INSTALL_MODEL=1
+USER_INSTALL=0
 PREV_ARG=""
 
 for arg in "$@"; do
   case "$arg" in
     --no-install) INSTALL=0 ;;
     --skip-model) INSTALL_MODEL=0 ;;
+    --user) USER_INSTALL=1 ;;
     --model) ;; # 次の引数で処理
     *) if [ "$PREV_ARG" = "--model" ]; then MODEL_PATH="$arg"; fi ;;
   esac
   PREV_ARG="$arg"
 done
+
+if [ "$USER_INSTALL" = 1 ]; then
+  # ユーザーインストール: すべて~/.local配下。sudoは不要。
+  # - アドオンconf・入力メソッド・モデル・ルールはXDGデータディレクトリ
+  #   (~/.local/share) から自動的に見つかる
+  # - アドオンライブラリは fcitx5 起動時に FCITX_ADDON_DIRS で指定する
+  #   (システムアドオンは組み込みパスから引き続き読み込まれる)
+  # - libcskk.so は fcitx5-cskk.so の RUNPATH に埋め込まれるため ldconfig 不要
+  LIBCSKK_PREFIX="${LIBCSKK_USER_PREFIX:-$HOME/.local}"
+  FCITX_PREFIX="${FCITX_PREFIX_OVERRIDE:-$HOME/.local}"
+fi
 
 # 書き込み先に応じてsudoを使う (書けるならsudo不要)
 pick_sudo() {
@@ -122,6 +136,33 @@ fi
 cat <<EOF
 
 == インストール完了 ==
+EOF
+
+if [ "$USER_INSTALL" = 1 ]; then
+  cat <<EOF
+
+次の手順 (ユーザーインストール):
+  1. fcitx5にアドオンの場所を伝えるため、fcitx5起動時に環境変数が必要:
+       export FCITX_ADDON_DIRS="\$HOME/.local/lib/fcitx5"
+       fcitx5 -rd
+     デスクトップセッションから自動起動している場合は、以下を
+     ~/.config/environment.d/cskk.conf に書いて再ログイン:
+       FCITX_ADDON_DIRS=%h/.local/lib/fcitx5
+  2. 入力メソッドに cskk を追加 (fcitx5-configtool → Input Method)
+  3. 変換効率のための設定 (fcitx5-configtool → Addons → Cskk → 設定):
+       - Context-aware candidate ranking: ON (デフォルトON)
+       - ContextAwareRankingModelPath: 空 (XDG自動検索)
+  4. 動作確認: 「私は今日は三」に続けて「K a i Space」と入力し、
+     「回」が第1候補になれば文脈ランキングが有効です。
+
+  注意: 以前にシステム (/usr) へインストールしている場合は、
+  ユーザーインストールと競合するため削除を推奨:
+       sudo rm /usr/lib/fcitx5/fcitx5-cskk.so /usr/share/fcitx5/addon/cskk.conf
+  個人変換履歴は ~/.local/share/libcskk/context_ranking_history.bin に
+  自動保存され、変換のたびに学習されます。
+EOF
+else
+  cat <<EOF
 
 次の手順:
   1. fcitx5を再起動:
@@ -136,6 +177,7 @@ cat <<EOF
   個人変換履歴は ~/.local/share/libcskk/context_ranking_history.bin に
   自動保存され、変換のたびに学習されます。
 EOF
+fi
 
 if [ "$INSTALL" = 1 ] && [ "${SYS_PATHS_OPT[0]:-}" = "" ] && [ ! -d "$FCITX_PREFIX/lib/fcitx5" ]; then
   cat <<EOF
