@@ -1,0 +1,34 @@
+# Maintainer: koke
+# fcitx5-cskk (文脈適応型変換フォーク) のArch Linuxパッケージ
+# ビルド前に libcskk-koke をインストールしておくこと:
+#   (cd ../libcskk-koke && makepkg -si)
+# その後このディレクトリで: makepkg -f
+
+pkgname=fcitx5-cskk-koke
+pkgver=1.2.0
+pkgrel=1
+pkgdesc="SKK input method engine for fcitx5 with context-aware candidate re-ranking (koke fork)"
+arch=('x86_64')
+url="https://github.com/fcitx/fcitx5-cskk"
+license=('GPL-3.0-or-later')
+depends=('fcitx5' 'fcitx5-qt' 'qt6-base' 'libcskk-koke')
+optdepends=('skk-jisyo: SKK dictionary')
+makedepends=('cmake' 'ninja' 'extra-cmake-modules' 'libcskk-koke')
+provides=('fcitx5-cskk=1.2.0')
+conflicts=('fcitx5-cskk')
+source=("fcitx5-cskk::git+file://${startdir}/../../../fcitx5-cskk")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/fcitx5-cskk"
+  cmake -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DFCITX_INSTALL_USE_FCITX_SYS_PATHS=ON
+  cmake --build build
+}
+
+package() {
+  cd "${srcdir}/fcitx5-cskk"
+  DESTDIR="${pkgdir}" cmake --install build
+}

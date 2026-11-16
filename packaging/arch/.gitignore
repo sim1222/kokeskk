@@ -1,0 +1,4 @@
+*/pkg/
+*/src/
+*.pkg.tar.zst
+libcskk-koke/context_ngram_model.bin
