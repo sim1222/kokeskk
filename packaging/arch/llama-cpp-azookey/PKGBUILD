@@ -1,0 +1,61 @@
+# Maintainer: koke
+# azooKey/llama.cpp フォーク — zenz公式GGUF (gpt2-small-japanese-char
+# トークナイザ) を読めるllama.cpp。Vulkan/CPU対応。
+#
+# システムのllama.cpp (mainline) と競合しないよう、ライブラリは
+# /usr/lib/llama-azookey/ にプライベート配置し、$ORIGIN rpathで
+# 同ディレクトリ内のggmlライブラリを解決する。
+# libcskk-kokeはこの配置を優先的にdlopenする。
+#
+# ビルド: makepkg -si
+
+pkgname=llama-cpp-azookey
+pkgver=0.9.0.azookey
+pkgrel=1
+pkgdesc="azooKey fork of llama.cpp with gpt2-small-japanese-char tokenizer support (for zenz GGUF models)"
+arch=('x86_64')
+url="https://github.com/AzooKey/llama.cpp"
+license=('MIT')
+depends=('vulkan-icd-loader')
+makedepends=('git' 'cmake' 'ninja' 'vulkan-headers' 'glslang' 'patchelf')
+provides=()
+conflicts=()
+options=('!lto' '!strip')
+
+source=("llama.cpp-fork::git+https://github.com/AzooKey/llama.cpp.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd "${srcdir}/llama.cpp-fork"
+  printf "0.9.0.azookey.%s" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "${srcdir}/llama.cpp-fork"
+  cmake -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DGGML_VULKAN=ON \
+    -DBUILD_SHARED_LIBS=ON \
+    -DLLAMA_BUILD_TESTS=OFF \
+    -DLLAMA_BUILD_EXAMPLES=OFF \
+    -DLLAMA_BUILD_SERVER=OFF \
+    -DLLAMA_BUILD_TOOLS=OFF
+  cmake --build build --target llama
+}
+
+package() {
+  cd "${srcdir}/llama.cpp-fork"
+  # ライブラリをプライベートディレクトリに配置し、相互依存を$ORIGINで解決する
+  install -dm755 "${pkgdir}/usr/lib/llama-azookey"
+  for lib in libllama.so* libggml.so* libggml-base.so* libggml-cpu.so* libggml-vulkan.so*; do
+    [ -e "build/bin/$lib" ] || continue
+    install -m755 "build/bin/$lib" "${pkgdir}/usr/lib/llama-azookey/$lib"
+  done
+  # 実ファイルのみrpathを設定 (sonameごとに)
+  for lib in "${pkgdir}"/usr/lib/llama-azookey/*.so.*; do
+    [ -e "$lib" ] || continue
+    patchelf --set-rpath '$ORIGIN' "$lib"
+  done
+  # ライセンス
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

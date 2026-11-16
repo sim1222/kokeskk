@@ -1,29 +1,28 @@
 # Maintainer: koke
 # libcskk (文脈適応型変換フォーク) のArch Linuxパッケージ
 # ビルド: このディレクトリで makepkg -f
-# (オプション: 同ディレクトリに context_ngram_model.bin を置くと
-#  N-gramモデルがパッケージに同梱される。無くてもビルドは成功し、
-#  モデルなしの場合は従来のSKK動作になる)
+#
+# 文脈適応型変換 (zenzスコアリング) の利用には別途:
+#   - llama.cpp (AUR/extraのllama-cpp または llama-cpp-azookeyパッケージ)
+#   - モデル (libcskk-koke-zenz-modelパッケージ → /usr/share/libcskk/zenz.gguf)
+# が必要。無い場合は従来のSKK動作になる。
 
 pkgname=libcskk-koke
 pkgver=4.0.0
-pkgrel=1
-pkgdesc="SKK conversion library with context-aware candidate re-ranking (koke fork)"
+pkgrel=2
+pkgdesc="SKK conversion library with context-aware candidate re-ranking via zenz models (koke fork)"
 arch=('x86_64')
 url="https://github.com/naokiri/cskk"
 license=('GPL-3.0-or-later')
 makedepends=('cargo' 'cbindgen')
 provides=('libcskk=4.0.0')
 conflicts=('libcskk')
+optdepends=('llama-cpp: zenz context ranking (mainline-compatible models)'
+            'llama-cpp-azookey: zenz context ranking (official zenz GGUF models)'
+            'libcskk-koke-zenz-model: scoring model')
 options=('!lto')
 source=("cskk::git+file://${startdir}/../../../cskk")
 sha256sums=('SKIP')
-
-# N-gramモデル (オプション): 同ディレクトリに置いてあれば同梱する
-if [[ -f "${startdir}/context_ngram_model.bin" ]]; then
-  source+=("context_ngram_model.bin")
-  sha256sums+=('SKIP')
-fi
 
 build() {
   cd "${srcdir}/cskk"
@@ -55,10 +54,4 @@ EOF
   # 変換ルール (libcskkは XDGデータディレクトリの libcskk/rules を検索する)
   install -dm755 "${pkgdir}/usr/share/libcskk"
   cp -r assets/rules "${pkgdir}/usr/share/libcskk/rules"
-
-  # N-gramモデル (同梱時のみ)
-  if [[ -f "${srcdir}/context_ngram_model.bin" ]]; then
-    install -Dm644 "${srcdir}/context_ngram_model.bin" \
-      "${pkgdir}/usr/share/libcskk/context_ngram_model.bin"
-  fi
 }
