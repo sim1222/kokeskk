@@ -20,7 +20,7 @@ cd packaging/arch
 # 1. libcskk-koke
 cd libcskk-koke && makepkg -si
 
-# 2. スコアリングモデル (システムのllama.cppで動作するjinenモデル)
+# 2. スコアリングモデル (zenz-v3.2-small。llama-cpp-azookeyが必要)
 cd ../libcskk-koke-zenz-model && makepkg -si
 
 # 3. (任意) zenz公式GGUFを使う場合のみ: azooKeyフォークのllama.cpp
@@ -46,12 +46,12 @@ fcitx5 -rd
 
 ## モデルの選択
 
-- **jinen-v1-xsmall** (デフォルト、26M): zenz-v2.5データセット学習の
-  zenz互換モデル。mainlineのllama.cppで動作 (`llama-cpp` パッケージでOK)。
-  プロンプト形式はv3
-- **zenz-v3.2-xsmall** (20M): zenz公式GGUF。`llama-cpp-azookey` が必要
-  (`gpt2-small-japanese-char` トークナイザはmainlineに未マージ)。
-  libcskk-koke-zenz-modelのPKGBUILD内のURLを差し替えで同梱可能
+- **zenz-v3.2-small** (デフォルト、95M/71MB): Zenzai公式モデル。
+  希少な文脈の同音異義語に強い。`llama-cpp-azookey` が必要
+- **zenz-v3.2-xsmall** (26M/20MB): 軽量版。同様にフォークが必要。
+  PKGBUILDのURLを差し替えで同梱可能
+- **jinen-v1-xsmall** (26M/30MB): zenz-v2.5データセット学習の互換モデル。
+  mainlineのllama.cppで動作 (フォーク不要)。軽量版の代替
 - **zenz-v2 / v2.5**: 公式GGUFはv2のみ (90M)。同様にフォークが必要。
   プロンプト形式はv2 (GGUFのgeneral.nameから自動判別)
 - 個人変換履歴は ~/.local/share/libcskk/context_ranking_history.bin

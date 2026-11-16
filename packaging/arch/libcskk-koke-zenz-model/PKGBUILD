@@ -2,45 +2,47 @@
 # zenz系かな漢字変換スコアリングモデル (GGUF) のArch Linuxパッケージ
 # libcskk-koke (fcitx5-cskk-koke) の文脈適応型変換で使用する。
 #
-# デフォルトは jinen-v1-xsmall (26M, GPT-2系):
-#   - システムのllama.cpp (mainline) でそのまま動作
-#   - zenz-v2.5データセットで学習された zenz 互換 (v3プロンプト形式)
+# デフォルトは zenz-v3.2-small (95M, GPT-2系):
+#   - ニューラルかな漢字変換システム Zenzai の公式モデル
+#   - jinen-v1 (26M) より希少な文脈 (例: さけるチーズを裂いて) に強い
+#   - **llama-cpp-azookey パッケージが必要** (gpt2-small-japanese-char
+#     トークナイザ対応フォーク。mainlineのllama.cppでは読めない)
 #
-# zenz公式GGUF (zenz-v3.2等) を使う場合:
-#   1. llama-cpp-azookey パッケージをインストール (gpt2-small-japanese-char
-#      トークナイザ対応フォーク)
-#   2. このファイルの _model_url と sha256sums を zenz-v3.2-xsmall に差し替え
-#      https://huggingface.co/Miwa-Keita/zenz-v3.2-xsmall-gguf
+# 軽量版にする場合 (システムのllama.cpp単体で動作、フォーク不要):
+#   _model_file / _model_url / license表記を jinen-v1-xsmall に差し替える
+#   https://huggingface.co/togatogah/jinen-v1-xsmall.gguf
 #
 # モデルライセンス: CC-BY-SA 4.0 (帰属表示と同一ライセンスの明記が必要)
 
 pkgname=libcskk-koke-zenz-model
-pkgver=1.0.0
+pkgver=3.2.0
 pkgrel=1
-pkgdesc="zenz-compatible kana-kanji scoring model (jinen-v1-xsmall) for libcskk-koke context ranking"
+pkgdesc="Official zenz model (zenz-v3.2-small, for Zenzai) for libcskk-koke context ranking"
 arch=('any')
-url="https://huggingface.co/togatogah/jinen-v1-xsmall.gguf"
+url="https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf"
 license=('CC-BY-SA-4.0')
+depends=('llama-cpp-azookey')
 options=('!strip')
 
-_model_file="jinen-v1-xsmall-Q5_K_M.gguf"
-_model_url="https://huggingface.co/togatogah/jinen-v1-xsmall.gguf/resolve/main/${_model_file}"
-_model_sha256="SKIP"
+_model_file="zenz-v3.2-small-Q5_K_M.gguf"
+_model_url="https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf/resolve/main/ggml-model-Q5_K_M.gguf"
 
 source=("$_model_file::$_model_url")
-sha256sums=("$_model_sha256")
+sha256sums=('SKIP')
 
 package() {
   install -Dm644 "$_model_file" \
     "${pkgdir}/usr/share/libcskk/zenz.gguf"
   install -Dm644 /dev/null "${pkgdir}/usr/share/licenses/${pkgname}/COPYING"
   cat > "${pkgdir}/usr/share/licenses/${pkgname}/COPYING" <<'EOF'
-jinen-v1-xsmall by togatogah
-https://huggingface.co/togatogah/jinen-v1-xsmall.gguf
+zenz-v3.2-small by Keita Miwa
+https://huggingface.co/Miwa-Keita/zenz-v3.2-small-gguf
 
 Licensed under CC BY-SA 4.0:
 https://creativecommons.org/licenses/by-sa/4.0/
 
+Neural kana-kanji conversion model for the "Zenzai" system
+(AzooKeyKanaKanjiConverter).
 Base model: ku-nlp/gpt2-small-japanese-char (CC-BY-SA 4.0)
 Training data: Miwa-Keita/zenz-v2.5-dataset
 EOF
