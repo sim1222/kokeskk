@@ -1,6 +1,8 @@
 # makepkg 成果物と展開ソース
 */cskk/
 */fcitx5-cskk/
+*/pkg/
+*/src/
 *.pkg.tar.zst
 # N-gramモデル (165MB、git管理外。配置方法はREADME.md)
 libcskk-koke/context_ngram_model.bin
