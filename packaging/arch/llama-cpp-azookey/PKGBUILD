@@ -10,7 +10,7 @@
 # ビルド: makepkg -si
 
 pkgname=llama-cpp-azookey
-pkgver=0.9.0.azookey
+pkgver=0.9.0.azookey.88b97a47d
 pkgrel=1
 pkgdesc="azooKey fork of llama.cpp with gpt2-small-japanese-char tokenizer support (for zenz GGUF models)"
 arch=('x86_64')
@@ -47,13 +47,12 @@ package() {
   cd "${srcdir}/llama.cpp-fork"
   # ライブラリをプライベートディレクトリに配置し、相互依存を$ORIGINで解決する
   install -dm755 "${pkgdir}/usr/lib/llama-azookey"
-  for lib in libllama.so* libggml.so* libggml-base.so* libggml-cpu.so* libggml-vulkan.so*; do
-    [ -e "build/bin/$lib" ] || continue
-    install -m755 "build/bin/$lib" "${pkgdir}/usr/lib/llama-azookey/$lib"
-  done
-  # 実ファイルのみrpathを設定 (sonameごとに)
-  for lib in "${pkgdir}"/usr/lib/llama-azookey/*.so.*; do
+  for lib in build/bin/*.so; do
     [ -e "$lib" ] || continue
+    install -m755 "$lib" "${pkgdir}/usr/lib/llama-azookey/$(basename "$lib")"
+  done
+  # $ORIGIN rpathで同ディレクトリ内のggmlライブラリを解決する
+  for lib in "${pkgdir}"/usr/lib/llama-azookey/*.so; do
     patchelf --set-rpath '$ORIGIN' "$lib"
   done
   # ライセンス

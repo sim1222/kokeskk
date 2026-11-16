@@ -23,7 +23,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LIBCSKK_PREFIX="${LIBCSKK_PREFIX:-/usr/local}"
 FCITX_PREFIX="${FCITX_PREFIX:-/usr}"
-MODEL_PATH="${MODEL_PATH:-/tmp/opencode/xdghome/libcskk/context_ngram_model.bin}"
+MODEL_PATH="${MODEL_PATH:-/tmp/opencode/zenz/jinen-v1-xsmall-Q5_K_M.gguf}"
 INSTALL=1
 INSTALL_MODEL=1
 USER_INSTALL=0
@@ -96,11 +96,11 @@ EOF
   fi
   if [ "$INSTALL_MODEL" = 1 ]; then
     if [ -f "$MODEL_PATH" ]; then
-      $SUDO cp "$MODEL_PATH" "$LIBCSKK_PREFIX/share/libcskk/context_ngram_model.bin"
-      echo "   モデルをインストールしました: $MODEL_PATH"
+      $SUDO cp "$MODEL_PATH" "$LIBCSKK_PREFIX/share/libcskk/zenz.gguf"
+      echo "   zenzモデルをインストールしました: $MODEL_PATH"
     else
       echo "   警告: モデルが見つかりません ($MODEL_PATH)。"
-      echo "   cskk/tools/README.md の手順でモデルを生成してください。"
+      echo "   HuggingFaceからzenz系GGUF (jinen-v1-xsmall等) をダウンロードして配置してください。"
       echo "   (モデルがなくても従来のSKKとして動作します)"
     fi
   fi
@@ -170,7 +170,7 @@ else
   2. 入力メソッドに cskk を追加 (fcitx5-configtool → Input Method)
   3. 変換効率のための設定 (fcitx5-configtool → Addons → Cskk → 設定):
        - Context-aware candidate ranking: ON (デフォルトON)
-       - ContextAwareRankingModelPath: 空 (XDG自動検索) またはモデルのパス
+       - ContextAwareZenzModelPath: 空 (XDG自動検索 libcskk/zenz.gguf)
   4. 動作確認: 「私は今日は三」に続けて「K a i Space」と入力し、
      「回」が第1候補になれば文脈ランキングが有効です。
 

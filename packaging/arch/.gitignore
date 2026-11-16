@@ -6,3 +6,5 @@
 *.pkg.tar.zst
 # N-gramモデル (165MB、git管理外。配置方法はREADME.md)
 libcskk-koke/context_ngram_model.bin
+*/llama.cpp-fork/
+*.gguf
