@@ -32,6 +32,10 @@ pkgver() {
 
 build() {
   cd "${srcdir}/llama.cpp-fork"
+  # makepkgの既定CFLAGS (generic) だとggmlのCPUカーネルがAVX2/AVX512無効になり
+  # 推論が5〜6倍遅くなるため、このマシン向けにnative最適化する
+  export CFLAGS="-march=native -O3 -pipe"
+  export CXXFLAGS="-march=native -O3 -pipe"
   cmake -B build -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DGGML_VULKAN=ON \
