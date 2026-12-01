@@ -20,12 +20,11 @@ cd packaging/arch
 # 1. libcskk-koke
 cd libcskk-koke && makepkg -si
 
-# 2. スコアリングモデル (zenz-v3.2-small。llama-cpp-azookeyが必要)
-cd ../libcskk-koke-zenz-model && makepkg -si
-
-# 3. (任意) zenz公式GGUFを使う場合のみ: azooKeyフォークのllama.cpp
-#    (zenz-v3.2等。jinenモデルだけなら不要)
+# 2. zenz推論ランタイム (zenz公式GGUFはazooKeyフォークのllama.cppが必要)
 cd ../llama-cpp-azookey && makepkg -si
+
+# 3. スコアリングモデル (zenz-v3.2-small。手順2が前提)
+cd ../libcskk-koke-zenz-model && makepkg -si
 
 # 4. fcitx5-cskk-koke (1の後に)
 cd ../fcitx5-cskk-koke && makepkg -si
