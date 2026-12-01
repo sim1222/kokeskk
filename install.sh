@@ -21,6 +21,11 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Ensure submodules (cskk, fcitx5-cskk) are present for fresh clones.
+if [ ! -f "$REPO_ROOT/cskk/Cargo.toml" ] || [ ! -f "$REPO_ROOT/fcitx5-cskk/CMakeLists.txt" ]; then
+  git -C "$REPO_ROOT" submodule update --init --recursive
+fi
 LIBCSKK_PREFIX="${LIBCSKK_PREFIX:-/usr/local}"
 FCITX_PREFIX="${FCITX_PREFIX:-/usr}"
 MODEL_PATH="${MODEL_PATH:-/tmp/opencode/zenz/jinen-v1-xsmall-Q5_K_M.gguf}"

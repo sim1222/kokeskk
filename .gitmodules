@@ -1,0 +1,8 @@
+[submodule "cskk"]
+	path = cskk
+	url = git@github.com:sim1222/cskk-kokenized.git
+	branch = master
+[submodule "fcitx5-cskk"]
+	path = fcitx5-cskk
+	url = git@github.com:sim1222/fcitx5-cskk-kokenized.git
+	branch = master
