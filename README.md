@@ -90,6 +90,8 @@ fcitx5 -rd    # fcitx5を再起動
    - **Context-aware candidate ranking**: ON
    - **ContextAwareZenzModelPath**: 空 (自動検索 `/usr/share/libcskk/zenz.gguf`)
 
+[辞書登録と既存の辞書設定の移行](docs/dictionary-registration.md)
+
 ### 5. 動作確認
 
 テキストエディタで:
